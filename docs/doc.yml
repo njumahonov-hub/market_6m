@@ -1,0 +1,105 @@
+openapi: 3.0.0
+info:
+  title: E-Commerce API Documentation
+  description: Joi validatorlari va Pagination bilan boyitilgan API
+  version: 1.0.0
+servers:
+  - url: http://localhost:4001
+    description: Local server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+paths:
+  /register:
+    post:
+      summary: Yangi foydalanuvchini ro'yxatdan o'tkazish
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, email, password]
+              properties:
+                username: { type: string, minLength: 3, maxLength: 20 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                first_name: { type: string }
+                last_name: { type: string }
+      responses:
+        201:
+          description: Muvaffaqiyatli ro'yxatdan o'tish
+        400:
+          description: Joi validation xatosi
+
+  /get_all_product:
+    get:
+      summary: Barcha mahsulotlarni pagination bilan olish
+      tags: [Product]
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+          description: Sahifa raqami
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+          description: Har bir sahifadagi mahsulotlar soni
+      responses:
+        200:
+          description: Mahsulotlar ro'yxati
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        name: { type: string }
+                        price: { type: number }
+                  pagination:
+                    type: object
+                    properties:
+                      totalItems: { type: integer }
+                      totalPages: { type: integer }
+                      currentPage: { type: integer }
+
+  /add_product:
+    post:
+      summary: Yangi mahsulot qo'shish (Admin faqat)
+      tags: [Product]
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                price: { type: number }
+                quantity: { type: integer }
+                categoryId: { type: integer }
+                images:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        201:
+          description: Mahsulot yaratildi
